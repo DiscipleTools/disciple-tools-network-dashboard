@@ -721,7 +721,7 @@ class DT_Network_Dashboard_Tab_Outgoing
                         <thead>
                         <tr>
                             <td style="width:30%;">Remote Sites</td>
-                            <td style="width:30%;text-align:center;"><!--Location Precision Level--></td>
+                            <td style="width:30%;text-align:center;">Location Precision Level</td>
                             <td style="width:30%;text-align:center;">Reports</td>
                         </tr>
                         </thead>
@@ -735,14 +735,13 @@ class DT_Network_Dashboard_Tab_Outgoing
                                 <tr>
                                     <td><?php echo esc_html( $site['name'] ) ?></td>
                                     <td style="text-align: center;">
-                                    <!--
+                                        <?php $precision = in_array( $site['location_precision'], DT_Network_Dashboard_Location_Precision::LEVELS, true ) ? $site['location_precision'] : DT_Network_Dashboard_Location_Precision::DEFAULT_LEVEL; ?>
                                         <select name="location_precision[<?php echo esc_attr( $site['id'] ) ?>]">
-                                            <option value="none" <?php echo ( $site['location_precision'] === '' || $site['location_precision'] === 'none' ) ? 'selected' : ''; ?>>No Filter</option>
-                                            <option value="admin2" <?php echo ( $site['location_precision'] === 'admin2' ) ? 'selected' : ''; ?>>Admin2 (County, District)</option>
-                                            <option value="admin1" <?php echo ( $site['location_precision'] === 'admin1' ) ? 'selected' : ''; ?>>Admin1 (State)</option>
-                                            <option value="admin0" <?php echo ( $site['location_precision'] === 'admin0' ) ? 'selected' : ''; ?>>Admin0 (Country)</option>
+                                            <option value="admin2" <?php selected( $precision, 'admin2' ); ?>>Admin2 (County, District)</option>
+                                            <option value="admin1" <?php selected( $precision, 'admin1' ); ?>>Admin1 (State)</option>
+                                            <option value="admin0" <?php selected( $precision, 'admin0' ); ?>>Admin0 (Country)</option>
+                                            <option value="full" <?php selected( $precision, 'full' ); ?>>No Filter (exact location)</option>
                                         </select>
-                                        -->
                                     </td>
                                     <td style="text-align: center;">
                                         <input type="radio" name="send_activity[<?php echo esc_attr( $site['id'] ) ?>]" value="none" <?php echo ( $site['send_activity'] === 'none' ) ? 'checked' : '' ?>/> Send Nothing |

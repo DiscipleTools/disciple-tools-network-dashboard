@@ -183,8 +183,6 @@ class DT_Network_Dashboard_Network_Endpoints extends DT_Network_Dashboard_Endpoi
 
         $site_id = dt_network_site_id();
 
-        // @todo check level of precision allowed to send activity
-
         $last_site_record_id = sanitize_text_field( wp_unslash( $params['last_site_record_id'] ?? 0 ) );
         $raw_actions = dt_recursive_sanitize_array( $params['actions'] );
         $actions = dt_array_to_sql( $raw_actions ); // removed from query @todo replace
@@ -214,7 +212,7 @@ class DT_Network_Dashboard_Network_Endpoints extends DT_Network_Dashboard_Endpoi
 
         return array(
             'status' => 'SUCCESS',
-            'data' => $activity,
+            'data' => DT_Network_Dashboard_Location_Precision::prepare_activity( $activity, $params['site_post_id'] ),
         );
     }
 }

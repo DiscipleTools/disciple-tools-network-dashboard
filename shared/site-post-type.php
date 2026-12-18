@@ -129,7 +129,6 @@ class DT_Network_Dashboard_Site_Post_Type {
                 'name' => $site_profile['partner_name'] ?? get_bloginfo( 'name' ),
                 'visibility' => 'show',
                 'send_activity' => 'yes',
-                'location_precision' => 'none',
                 'profile' => $site_profile,
                 'type' => $connection_type,
                 'type_id' => $id
@@ -296,22 +295,10 @@ class DT_Network_Dashboard_Site_Post_Type {
     }
 
     public static function update_location_precision( $partner_post_id, $status ){
-        if ( $status == 'admin0' ){
-            $value = 'admin0';
+        if ( ! in_array( $status, DT_Network_Dashboard_Location_Precision::LEVELS, true ) || DT_Network_Dashboard_Location_Precision::DEFAULT_LEVEL === $status ) {
+            return delete_post_meta( $partner_post_id, 'location_precision' );
         }
-        else if ( $status == 'admin1' ) {
-            $value = 'admin1';
-        }
-        else if ( $status == 'admin2' ) {
-            $value = 'admin2';
-        }
-        else if ( $status == 'none' ) {
-            $value = 'none';
-        }
-        else {
-            $value = 'none';
-        }
-        return update_post_meta( $partner_post_id, 'location_precision', $value );
+        return update_post_meta( $partner_post_id, 'location_precision', $status );
     }
 
     public static function get_type( $partner_post_id ){
