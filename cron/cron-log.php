@@ -28,16 +28,34 @@ function dt_reset_log( $name ) {
 }
 
 function dt_get_log_location( $name, $type = null ) {
-    if ( ! file_exists( WP_CONTENT_DIR . '/uploads/network-dashboard/' ) ) {
-        mkdir( WP_CONTENT_DIR . '/uploads/network-dashboard/', 0777, true );
+    $dir = WP_CONTENT_DIR . '/uploads/network-dashboard/';
+    if ( ! file_exists( $dir ) ) {
+        mkdir( $dir, 0755, true );
     }
+    if ( ! file_exists( $dir . 'index.php' ) ) {
+        file_put_contents( $dir . 'index.php', '<?php // Silence is golden.' );
+    }
+    $file_name = dt_get_log_file_prefix() . '-' . $name . '.txt';
     if ( 'url' === $type ) {
-        return set_url_scheme( WP_CONTENT_URL, 'https' ) . '/uploads/network-dashboard/' . hash( 'sha256', dt_network_site_id() ) . '-' . $name . '.txt';
+        return set_url_scheme( WP_CONTENT_URL, 'https' ) . '/uploads/network-dashboard/' . $file_name;
     }
     else {
         // default returns path
-        return WP_CONTENT_DIR . '/uploads/network-dashboard/' . hash( 'sha256', dt_network_site_id() ) . '-' . $name . '.txt';
+        return $dir . $file_name;
     }
+}
+
+/* Log file names include a random per-site secret, so they cannot be derived from the public site id. */
+function dt_get_log_file_prefix() : string {
+    $secret = get_option( 'dt_network_dashboard_log_secret' );
+    if ( empty( $secret ) ) {
+        $secret = wp_generate_password( 32, false );
+        update_option( 'dt_network_dashboard_log_secret', $secret, false );
+        foreach ( glob( WP_CONTENT_DIR . '/uploads/network-dashboard/' . hash( 'sha256', dt_network_site_id() ) . '-*.txt' ) ?: [] as $old_log ) {
+            wp_delete_file( $old_log );
+        }
+    }
+    return hash( 'sha256', dt_network_site_id() . $secret );
 }
 
 /* Test if the log was created today. */

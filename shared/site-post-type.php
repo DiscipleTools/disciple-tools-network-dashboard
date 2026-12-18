@@ -55,7 +55,7 @@ class DT_Network_Dashboard_Site_Post_Type {
                 'transfer_token' => $site['transfer_token'],
             )
         );
-        $result = wp_remote_post( 'https://' . $site['url'] . '/wp-json/dt-public/v1/network_dashboard/profile', $args );
+        $result = dt_network_dashboard_safe_remote( 'https://' . $site['url'] . '/wp-json/dt-public/v1/network_dashboard/profile', $args );
         if ( is_wp_error( $result ) ) {
             return $result;
         }
@@ -66,7 +66,7 @@ class DT_Network_Dashboard_Site_Post_Type {
         /* site profile returned */
         $site_profile = json_decode( $result['body'], true );
         if ( ! isset( $site_profile['partner_id'] ) || empty( $site_profile['partner_id'] ) ){
-            return new WP_Error( __METHOD__, 'Remote API did not return a proper partner id.', array( 'data' => $site_profile ) );
+            return new WP_Error( __METHOD__, 'Remote API did not return a proper partner id.' );
         }
 
         $site_profile = dt_recursive_sanitize_array( $site_profile );
@@ -129,7 +129,6 @@ class DT_Network_Dashboard_Site_Post_Type {
                 'name' => $site_profile['partner_name'] ?? get_bloginfo( 'name' ),
                 'visibility' => 'show',
                 'send_activity' => 'yes',
-                'location_precision' => 'none',
                 'profile' => $site_profile,
                 'type' => $connection_type,
                 'type_id' => $id
@@ -180,8 +179,31 @@ class DT_Network_Dashboard_Site_Post_Type {
             return new WP_Error( __METHOD__, 'Could not find timestamp. Malformed snapshot array.' );
         }
 
+        $snapshot = self::sanitize_snapshot( $snapshot );
+        if ( isset( $snapshot['partner_id'] ) ) {
+            $snapshot['partner_id'] = preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $snapshot['partner_id'] );
+        }
+
         update_post_meta( $partner_post_id, 'snapshot_timestamp', $snapshot['timestamp'] ?? time() );
         return update_post_meta( $partner_post_id, 'snapshot', $snapshot );
+    }
+
+    /**
+     * Strips markup from every string in a snapshot received from another site, keeping numbers as numbers.
+     */
+    public static function sanitize_snapshot( array $snapshot ): array {
+        $clean = [];
+        foreach ( $snapshot as $key => $value ) {
+            $key = is_int( $key ) ? $key : sanitize_text_field( $key );
+            if ( is_array( $value ) ) {
+                $clean[ $key ] = self::sanitize_snapshot( $value );
+            } elseif ( is_int( $value ) || is_float( $value ) || is_bool( $value ) || is_null( $value ) ) {
+                $clean[ $key ] = $value;
+            } else {
+                $clean[ $key ] = sanitize_text_field( (string) $value );
+            }
+        }
+        return $clean;
     }
 
     public static function delete_snapshot( $partner_post_id ){
@@ -273,22 +295,10 @@ class DT_Network_Dashboard_Site_Post_Type {
     }
 
     public static function update_location_precision( $partner_post_id, $status ){
-        if ( $status == 'admin0' ){
-            $value = 'admin0';
+        if ( ! in_array( $status, DT_Network_Dashboard_Location_Precision::LEVELS, true ) || DT_Network_Dashboard_Location_Precision::DEFAULT_LEVEL === $status ) {
+            return delete_post_meta( $partner_post_id, 'location_precision' );
         }
-        else if ( $status == 'admin1' ) {
-            $value = 'admin1';
-        }
-        else if ( $status == 'admin2' ) {
-            $value = 'admin2';
-        }
-        else if ( $status == 'none' ) {
-            $value = 'none';
-        }
-        else {
-            $value = 'none';
-        }
-        return update_post_meta( $partner_post_id, 'location_precision', $value );
+        return update_post_meta( $partner_post_id, 'location_precision', $status );
     }
 
     public static function get_type( $partner_post_id ){
@@ -311,6 +321,9 @@ class DT_Network_Dashboard_Site_Post_Type {
     }
 
     public static function delete( $partner_post_id ) {
+        if ( self::get_token() !== get_post_type( $partner_post_id ) ) {
+            return false;
+        }
         return wp_delete_post( $partner_post_id );
     }
 

@@ -86,9 +86,42 @@ if ( ! Site_Link_System::verify_transfer_token( $params['transfer_token'] ) ) {
     _dt_network_doing_it_wrong( 'transfer token failed' );
 }
 
+// Only a network dashboard link that receives data may post activity
+$site_keys = Site_Link_System::get_site_keys();
+$decrypted_key = Site_Link_System::decrypt_transfer_token( $params['transfer_token'] );
+$site_link_post_id = (int) ( $site_keys[ $decrypted_key ]['post_id'] ?? 0 );
+if ( ! in_array( get_post_meta( $site_link_post_id, 'type', true ), array( 'network_dashboard_receiving', 'network_dashboard_both' ), true ) ) {
+    _dt_network_doing_it_wrong( 'site link does not allow network dashboard activity' );
+}
+
+$dashboard_post_id = get_post_meta( $site_link_post_id, 'dt_network_dashboard', true );
+if ( ! empty( $dashboard_post_id ) && 'reject' === get_post_meta( $dashboard_post_id, 'receive_activity', true ) ) {
+    _dt_network_doing_it_wrong( 'activity is rejected by administrator configuration' );
+}
+
 // Qualify data payload
 if ( ! ( isset( $params['data'] ) && ! empty( $params['data'] ) && is_array( $params['data'] ) ) ) {
     _dt_network_doing_it_wrong( 'no data id found or data is not an array' );
+}
+if ( count( $params['data'] ) > 100 ) {
+    _dt_network_doing_it_wrong( 'too many activity records in one request' );
+}
+
+// Activity is recorded for the linked site only: its known partner id, otherwise any id that is not this site's or another partner's
+global $wpdb;
+$linked_partner_id = empty( $dashboard_post_id ) ? '' : get_post_meta( $dashboard_post_id, 'partner_id', true );
+$reserved_site_ids = $wpdb->get_col( "SELECT pm.meta_value FROM $wpdb->postmeta pm JOIN $wpdb->posts p ON p.ID = pm.post_id WHERE p.post_type = 'dt_network_dashboard' AND pm.meta_key = 'partner_id'" );
+$reserved_site_ids[] = get_option( 'dt_site_id' );
+foreach ( $params['data'] as $index => $activity ) {
+    if ( ! is_array( $activity ) ) {
+        unset( $params['data'][ $index ] );
+        continue;
+    }
+    if ( ! empty( $linked_partner_id ) ) {
+        $params['data'][ $index ]['site_id'] = $linked_partner_id;
+    } elseif ( in_array( $activity['site_id'] ?? '', $reserved_site_ids, true ) ) {
+        unset( $params['data'][ $index ] );
+    }
 }
 
 // LOOP THROUGH ACTIVITY ELEMENTS

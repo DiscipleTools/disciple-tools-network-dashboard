@@ -13,7 +13,7 @@ abstract class DT_Network_Dashboard_Endpoints_Base {
      *
      * @return array|\WP_Error
      */
-    public function process_token( WP_REST_Request $request ) {
+    public function process_token( WP_REST_Request $request, string $direction = 'any' ) {
 
         $params = $request->get_params();
 
@@ -34,6 +34,10 @@ abstract class DT_Network_Dashboard_Endpoints_Base {
         $decrypted_key = Site_Link_System::decrypt_transfer_token( $params['transfer_token'] );
         $keys = Site_Link_System::get_site_keys();
         $params['site_post_id'] = $keys[$decrypted_key]['post_id'];
+
+        if ( ! dt_network_dashboard_link_allows( $params['site_post_id'], $direction ) ) {
+            return new WP_Error( __METHOD__, 'Site link does not allow this network dashboard request.' );
+        }
 
         return $params;
     }

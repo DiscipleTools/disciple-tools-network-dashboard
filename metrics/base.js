@@ -164,12 +164,12 @@ function write_sites_list( load_reveal = false ) {
     let table = jQuery('#site-table').DataTable({
         data: window.sites_list,
         columns: [
-            {data: 'id'},
-            {data: 'name'},
-            {data: 'contacts'},
-            {data: 'groups'},
-            {data: 'users'},
-            {data: 'date'},
+            {data: 'id', render: jQuery.fn.dataTable.render.text()},
+            {data: 'name', render: jQuery.fn.dataTable.render.text()},
+            {data: 'contacts', render: jQuery.fn.dataTable.render.text()},
+            {data: 'groups', render: jQuery.fn.dataTable.render.text()},
+            {data: 'users', render: jQuery.fn.dataTable.render.text()},
+            {data: 'date', render: jQuery.fn.dataTable.render.text()},
             {data: null, "defaultContent": "<button class='button small' style='margin:0' >"+window.lodash.escape( network_base_script.trans.base_8 )+"</button>"}
         ],
         "columnDefs": [
@@ -236,9 +236,9 @@ function show_single_site(id, name) {
               <div class="grid-x grid-padding-x grid-padding-y">
                   <div class="cell">
                       ${window.lodash.escape( network_base_script.trans.site_2 ) /*Generations*/}<br>
-                      <button class="button generation-buttons" id="g-baptisms" onclick="load_gen_chart( 'generations-div', '${id}', 'g-baptisms' );set_buttons('generation-buttons', 'g-baptisms' )">${window.lodash.escape( network_base_script.trans.baptisms ) /*Baptisms*/}</button>
-                      <button class="button hollow generation-buttons" id="g-groups" onclick="load_gen_chart( 'generations-div', '${id}', 'g-groups' );set_buttons('generation-buttons', 'g-groups' )">${window.lodash.escape( network_base_script.trans.groups ) /*Groups*/}</button>
-                      <button class="button hollow generation-buttons" id="g-churches" onclick="load_gen_chart( 'generations-div', '${id}', 'g-churches' );set_buttons('generation-buttons', 'g-churches' )">${window.lodash.escape( network_base_script.trans.churches ) /*Churches*/}</button>
+                      <button class="button generation-buttons" id="g-baptisms" onclick="load_gen_chart( 'generations-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'g-baptisms' );set_buttons('generation-buttons', 'g-baptisms' )">${window.lodash.escape( network_base_script.trans.baptisms ) /*Baptisms*/}</button>
+                      <button class="button hollow generation-buttons" id="g-groups" onclick="load_gen_chart( 'generations-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'g-groups' );set_buttons('generation-buttons', 'g-groups' )">${window.lodash.escape( network_base_script.trans.groups ) /*Groups*/}</button>
+                      <button class="button hollow generation-buttons" id="g-churches" onclick="load_gen_chart( 'generations-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'g-churches' );set_buttons('generation-buttons', 'g-churches' )">${window.lodash.escape( network_base_script.trans.churches ) /*Churches*/}</button>
                       <div id="generations-div" style="height:300px;width:100%;"></div>
                   </div>
 
@@ -276,11 +276,11 @@ function show_single_site(id, name) {
               <div class="grid-x grid-padding-x grid-padding-y grid-margin-y">
                   <div class="cell">
                       ${window.lodash.escape( network_base_script.trans.new_contacts ) /*New Contacts*/}<br>
-                      <button class="button hollow new-contact-buttons" id="c-7-days" onclick="load_line_chart( 'line-chart-div', '${id}', 'days', 7 );set_buttons('new-contact-buttons', 'c-7-days' )">${window.lodash.escape( network_base_script.trans.last_7_days ) /*Last 7 days*/}</button>
-                      <button class="button new-contact-buttons" id="c-30-days"  onclick="load_line_chart( 'line-chart-div', '${id}', 'days', 30 );set_buttons('new-contact-buttons', 'c-30-days' )">${window.lodash.escape( network_base_script.trans.last_30_days ) /*Last 30 days*/}</button>
-                      <button class="button hollow new-contact-buttons" id="c-60-days"  onclick="load_line_chart( 'line-chart-div', '${id}', 'days', 60 );set_buttons('new-contact-buttons', 'c-60-days' )">${window.lodash.escape( network_base_script.trans.last_60_days ) /*Last 60 days*/}</button>
-                      <button class="button hollow new-contact-buttons" id="c-12-months"  onclick="load_line_chart( 'line-chart-div', '${id}', 'months', 12 );set_buttons('new-contact-buttons', 'c-12-months' )">${window.lodash.escape( network_base_script.trans.last_12_months ) /*Last 12 Months*/}</button>
-                      <button class="button hollow new-contact-buttons" id="c-24-months"  onclick="load_line_chart( 'line-chart-div', '${id}', 'months', 24 );set_buttons('new-contact-buttons', 'c-24-months' )">${window.lodash.escape( network_base_script.trans.last_24_months ) /*Last 24 Months*/}</button>
+                      <button class="button hollow new-contact-buttons" id="c-7-days" onclick="load_line_chart( 'line-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'days', 7 );set_buttons('new-contact-buttons', 'c-7-days' )">${window.lodash.escape( network_base_script.trans.last_7_days ) /*Last 7 days*/}</button>
+                      <button class="button new-contact-buttons" id="c-30-days"  onclick="load_line_chart( 'line-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'days', 30 );set_buttons('new-contact-buttons', 'c-30-days' )">${window.lodash.escape( network_base_script.trans.last_30_days ) /*Last 30 days*/}</button>
+                      <button class="button hollow new-contact-buttons" id="c-60-days"  onclick="load_line_chart( 'line-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'days', 60 );set_buttons('new-contact-buttons', 'c-60-days' )">${window.lodash.escape( network_base_script.trans.last_60_days ) /*Last 60 days*/}</button>
+                      <button class="button hollow new-contact-buttons" id="c-12-months"  onclick="load_line_chart( 'line-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'months', 12 );set_buttons('new-contact-buttons', 'c-12-months' )">${window.lodash.escape( network_base_script.trans.last_12_months ) /*Last 12 Months*/}</button>
+                      <button class="button hollow new-contact-buttons" id="c-24-months"  onclick="load_line_chart( 'line-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'months', 24 );set_buttons('new-contact-buttons', 'c-24-months' )">${window.lodash.escape( network_base_script.trans.last_24_months ) /*Last 24 Months*/}</button>
                       <div id="line-chart-div" style="height:500px;width:100%;"></div>
                   </div>
               </div>
@@ -331,11 +331,11 @@ function show_single_site(id, name) {
               <div class="grid-x grid-padding-x grid-padding-y grid-margin-y">
                   <div class="cell">
                       ${window.lodash.escape( network_base_script.trans.new_groups ) /*New Groups */}<br>
-                      <button class="button hollow new-group-buttons" id="g-7-days" onclick="load_line_chart( 'group-line-chart-div', '${id}', 'days', 7 );set_buttons('new-group-buttons', 'g-7-days' )">${window.lodash.escape( network_base_script.trans.last_7_days ) /*Last 7 days*/}</button>
-                      <button class="button new-group-buttons" id="g-30-days"  onclick="load_line_chart( 'group-line-chart-div', '${id}', 'days', 30 );set_buttons('new-group-buttons', 'g-30-days' )">${window.lodash.escape( network_base_script.trans.last_30_days ) /*Last 30 days*/}</button>
-                      <button class="button hollow new-group-buttons" id="g-60-days"  onclick="load_line_chart( 'group-line-chart-div', '${id}', 'days', 60 );set_buttons('new-group-buttons', 'g-60-days' )">${window.lodash.escape( network_base_script.trans.last_60_days ) /*Last 60 days*/}</button>
-                      <button class="button hollow new-group-buttons" id="g-12-months"  onclick="load_line_chart( 'group-line-chart-div', '${id}', 'months', 12 );set_buttons('new-group-buttons', 'g-12-months' )">${window.lodash.escape( network_base_script.trans.last_12_months ) /*Last 12 Months*/}</button>
-                      <button class="button hollow new-group-buttons" id="g-24-months"  onclick="load_line_chart( 'group-line-chart-div', '${id}', 'months', 24 );set_buttons('new-group-buttons', 'g-24-months' )">${window.lodash.escape( network_base_script.trans.last_24_months ) /*Last 24 Months*/}</button>
+                      <button class="button hollow new-group-buttons" id="g-7-days" onclick="load_line_chart( 'group-line-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'days', 7 );set_buttons('new-group-buttons', 'g-7-days' )">${window.lodash.escape( network_base_script.trans.last_7_days ) /*Last 7 days*/}</button>
+                      <button class="button new-group-buttons" id="g-30-days"  onclick="load_line_chart( 'group-line-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'days', 30 );set_buttons('new-group-buttons', 'g-30-days' )">${window.lodash.escape( network_base_script.trans.last_30_days ) /*Last 30 days*/}</button>
+                      <button class="button hollow new-group-buttons" id="g-60-days"  onclick="load_line_chart( 'group-line-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'days', 60 );set_buttons('new-group-buttons', 'g-60-days' )">${window.lodash.escape( network_base_script.trans.last_60_days ) /*Last 60 days*/}</button>
+                      <button class="button hollow new-group-buttons" id="g-12-months"  onclick="load_line_chart( 'group-line-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'months', 12 );set_buttons('new-group-buttons', 'g-12-months' )">${window.lodash.escape( network_base_script.trans.last_12_months ) /*Last 12 Months*/}</button>
+                      <button class="button hollow new-group-buttons" id="g-24-months"  onclick="load_line_chart( 'group-line-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'months', 24 );set_buttons('new-group-buttons', 'g-24-months' )">${window.lodash.escape( network_base_script.trans.last_24_months ) /*Last 24 Months*/}</button>
                       <div id="group-line-chart-div" style="height:500px;width:100%;"></div>
                   </div>
               </div>
@@ -387,11 +387,11 @@ function show_single_site(id, name) {
               <div class="grid-x grid-padding-x grid-padding-y grid-margin-y">
                   <div class="cell">
                       ${window.lodash.escape( network_base_script.trans.site_15 ) /*User Login Activity*/}<br>
-                      <button class="button hollow active-user-buttons" id="ua-7-days" onclick="load_line_chart( 'user-activity-chart-div', '${id}', 'days', 7 );set_buttons('active-user-buttons', 'ua-7-days' )">${window.lodash.escape( network_base_script.trans.last_7_days ) /*Last 7 days*/}</button>
-                      <button class="button active-user-buttons" id="ua-30-days" onclick="load_line_chart( 'user-activity-chart-div', '${id}', 'days', 30 );set_buttons('active-user-buttons', 'ua-30-days' )">${window.lodash.escape( network_base_script.trans.last_30_days ) /*Last 30 days*/}</button>
-                      <button class="button hollow active-user-buttons" id="ua-60-days" onclick="load_line_chart( 'user-activity-chart-div', '${id}', 'days', 60 );set_buttons('active-user-buttons', 'ua-60-days' )">${window.lodash.escape( network_base_script.trans.last_60_days ) /*Last 60 days*/}</button>
-                      <button class="button hollow active-user-buttons" id="ua-12-months" onclick="load_line_chart( 'user-activity-chart-div', '${id}', 'months', 12 );set_buttons('active-user-buttons', 'ua-12-months' )">${window.lodash.escape( network_base_script.trans.last_12_months ) /*Last 12 Months*/}</button>
-                      <button class="button hollow active-user-buttons" id="ua-24-months" onclick="load_line_chart( 'user-activity-chart-div', '${id}', 'months', 24 );set_buttons('active-user-buttons', 'ua-24-months' )">${window.lodash.escape( network_base_script.trans.last_24_months ) /*Last 24 Months*/}</button>
+                      <button class="button hollow active-user-buttons" id="ua-7-days" onclick="load_line_chart( 'user-activity-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'days', 7 );set_buttons('active-user-buttons', 'ua-7-days' )">${window.lodash.escape( network_base_script.trans.last_7_days ) /*Last 7 days*/}</button>
+                      <button class="button active-user-buttons" id="ua-30-days" onclick="load_line_chart( 'user-activity-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'days', 30 );set_buttons('active-user-buttons', 'ua-30-days' )">${window.lodash.escape( network_base_script.trans.last_30_days ) /*Last 30 days*/}</button>
+                      <button class="button hollow active-user-buttons" id="ua-60-days" onclick="load_line_chart( 'user-activity-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'days', 60 );set_buttons('active-user-buttons', 'ua-60-days' )">${window.lodash.escape( network_base_script.trans.last_60_days ) /*Last 60 days*/}</button>
+                      <button class="button hollow active-user-buttons" id="ua-12-months" onclick="load_line_chart( 'user-activity-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'months', 12 );set_buttons('active-user-buttons', 'ua-12-months' )">${window.lodash.escape( network_base_script.trans.last_12_months ) /*Last 12 Months*/}</button>
+                      <button class="button hollow active-user-buttons" id="ua-24-months" onclick="load_line_chart( 'user-activity-chart-div', ${window.lodash.escape( JSON.stringify( String( id ) ) )}, 'months', 24 );set_buttons('active-user-buttons', 'ua-24-months' )">${window.lodash.escape( network_base_script.trans.last_24_months ) /*Last 24 Months*/}</button>
                       <div id="user-activity-chart-div" style="height:500px;width:100%;"></div>
                   </div>
               </div>

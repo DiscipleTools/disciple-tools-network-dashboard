@@ -49,12 +49,12 @@ function dt_network_dashboard_push_webhooks() {
                     )
                 )
             );
-            $result = wp_remote_post( $url, $args );
+            $result = dt_network_dashboard_safe_remote( $url, $args );
             if ( is_wp_error( $result ) ) {
                 dt_write_log( __METHOD__, maybe_serialize( $result ) );
                 continue;
             }
-            dt_write_log( __METHOD__, 'SUCCESS: ' . $maybe_serialize( $result ) );
+            dt_write_log( __METHOD__, 'SUCCESS: ' . maybe_serialize( $result ) );
         } catch ( Exception $e ) {
             dt_write_log( $e );
         }

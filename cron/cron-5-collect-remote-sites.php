@@ -112,6 +112,11 @@ function dt_get_site_snapshot( $site_post_id ) {
     $file = 'remote';
     dt_save_log( $file, 'START ID: ' . $partner_post_id );
 
+    if ( ! dt_network_dashboard_link_allows( $site_post_id, 'receive' ) ) {
+        dt_save_log( $file, 'SKIP ID: ' . $partner_post_id . ' (Site link does not receive network data)' );
+        return false;
+    }
+
     $site = Site_Link_System::get_site_connection_vars( $site_post_id, 'post_id' );
     if ( is_wp_error( $site ) ) {
         delete_post_meta( $partner_post_id, 'snapshot' );
@@ -129,12 +134,12 @@ function dt_get_site_snapshot( $site_post_id ) {
             'transfer_token' => $site['transfer_token'],
         )
     );
-    $result = wp_remote_post( 'https://' . $site['url'] . '/wp-json/dt-public/v1/network_dashboard/live_stats', $args );
+    $result = dt_network_dashboard_safe_remote( 'https://' . $site['url'] . '/wp-json/dt-public/v1/network_dashboard/live_stats', $args );
     if ( is_wp_error( $result ) ) {
         // retry connection in 3 seconds
         sleep( 10 );
         dt_save_log( $file, 'RETRY ID: ' . $partner_post_id . ' (WP_Remote_Post Error)' );
-        $result = wp_remote_post( 'https://' . $site['url'] . '/wp-json/dt-public/v1/network_dashboard/live_stats', $args );
+        $result = dt_network_dashboard_safe_remote( 'https://' . $site['url'] . '/wp-json/dt-public/v1/network_dashboard/live_stats', $args );
     }
     if ( is_wp_error( $result ) ) {
         update_post_meta( $site_post_id, 'snapshot_fail', maybe_serialize( $result ) );
@@ -149,7 +154,7 @@ function dt_get_site_snapshot( $site_post_id ) {
         // retry connection in 3 seconds
         sleep( 10 );
         dt_save_log( $file, 'RETRY ID: ' . $partner_post_id . ' (Payload = FAIL)' );
-        $result = wp_remote_post( 'https://' . $site['url'] . '/wp-json/dt-public/v1/network_dashboard/live_stats', $args );
+        $result = dt_network_dashboard_safe_remote( 'https://' . $site['url'] . '/wp-json/dt-public/v1/network_dashboard/live_stats', $args );
         if ( is_wp_error( $result ) ) {
             update_post_meta( $site_post_id, 'snapshot_fail', maybe_serialize( $result ) );
 

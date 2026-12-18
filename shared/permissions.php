@@ -56,6 +56,42 @@ function dt_network_dashboard_site_link_capabilities( $args ) {
 
 
 /**
+ * Whether a site link is a network dashboard link that lets this site send ('send') or receive ('receive') network data.
+ */
+function dt_network_dashboard_link_allows( $site_link_post_id, string $direction ) : bool {
+    $allowed = [
+        'send' => [ 'network_dashboard_both', 'network_dashboard_sending' ],
+        'receive' => [ 'network_dashboard_both', 'network_dashboard_receiving' ],
+        'any' => [ 'network_dashboard_both', 'network_dashboard_sending', 'network_dashboard_receiving' ],
+    ];
+    $type = get_post_meta( (int) $site_link_post_id, 'type', true );
+    return in_array( $type, $allowed[ $direction ] ?? [], true );
+}
+
+/**
+ * Whether the site administrator set this site link to send nothing.
+ */
+function dt_network_dashboard_link_sends_nothing( $site_link_post_id ) : bool {
+    $dashboard_post_id = get_post_meta( (int) $site_link_post_id, 'dt_network_dashboard', true );
+    return ! empty( $dashboard_post_id ) && 'none' === get_post_meta( $dashboard_post_id, 'send_activity', true );
+}
+
+/**
+ * Sends an outbound request only to public hosts, so site link and webhook URLs cannot reach internal services.
+ */
+function dt_network_dashboard_safe_remote( string $url, array $args = [] ) {
+    $host = wp_parse_url( $url, PHP_URL_HOST );
+    if ( ! wp_http_validate_url( $url ) || empty( $host ) ) {
+        return new WP_Error( __FUNCTION__, 'URL is not allowed.' );
+    }
+    $ip = filter_var( $host, FILTER_VALIDATE_IP ) ? $host : gethostbyname( $host );
+    if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+        return new WP_Error( __FUNCTION__, 'URL resolves to a private or reserved address.' );
+    }
+    return wp_safe_remote_request( $url, $args );
+}
+
+/**
  * Tests if the site is approved as a network dashboard for the current multisite system.
  * This must be enabled in the Network Admin Panel of the multisite by a super admin
  *

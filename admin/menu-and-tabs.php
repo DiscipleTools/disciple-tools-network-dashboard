@@ -721,7 +721,7 @@ class DT_Network_Dashboard_Tab_Outgoing
                         <thead>
                         <tr>
                             <td style="width:30%;">Remote Sites</td>
-                            <td style="width:30%;text-align:center;"><!--Location Precision Level--></td>
+                            <td style="width:30%;text-align:center;">Location Precision Level</td>
                             <td style="width:30%;text-align:center;">Reports</td>
                         </tr>
                         </thead>
@@ -735,14 +735,13 @@ class DT_Network_Dashboard_Tab_Outgoing
                                 <tr>
                                     <td><?php echo esc_html( $site['name'] ) ?></td>
                                     <td style="text-align: center;">
-                                    <!--
+                                        <?php $precision = in_array( $site['location_precision'], DT_Network_Dashboard_Location_Precision::LEVELS, true ) ? $site['location_precision'] : DT_Network_Dashboard_Location_Precision::DEFAULT_LEVEL; ?>
                                         <select name="location_precision[<?php echo esc_attr( $site['id'] ) ?>]">
-                                            <option value="none" <?php echo ( $site['location_precision'] === '' || $site['location_precision'] === 'none' ) ? 'selected' : ''; ?>>No Filter</option>
-                                            <option value="admin2" <?php echo ( $site['location_precision'] === 'admin2' ) ? 'selected' : ''; ?>>Admin2 (County, District)</option>
-                                            <option value="admin1" <?php echo ( $site['location_precision'] === 'admin1' ) ? 'selected' : ''; ?>>Admin1 (State)</option>
-                                            <option value="admin0" <?php echo ( $site['location_precision'] === 'admin0' ) ? 'selected' : ''; ?>>Admin0 (Country)</option>
+                                            <option value="admin2" <?php selected( $precision, 'admin2' ); ?>>Admin2 (County, District)</option>
+                                            <option value="admin1" <?php selected( $precision, 'admin1' ); ?>>Admin1 (State)</option>
+                                            <option value="admin0" <?php selected( $precision, 'admin0' ); ?>>Admin0 (Country)</option>
+                                            <option value="full" <?php selected( $precision, 'full' ); ?>>No Filter (exact location)</option>
                                         </select>
-                                        -->
                                     </td>
                                     <td style="text-align: center;">
                                         <input type="radio" name="send_activity[<?php echo esc_attr( $site['id'] ) ?>]" value="none" <?php echo ( $site['send_activity'] === 'none' ) ? 'checked' : '' ?>/> Send Nothing |
@@ -981,7 +980,7 @@ class DT_Network_Dashboard_Tab_Webhooks
         if ( isset( $_POST[$this->webhook_notice] ) && wp_verify_nonce( wp_unslash( $_POST[$this->webhook_notice] ), $this->webhook_notice . '_' . get_current_user_id() ) ) { // phpcs:ignore
             if ( isset( $_POST[$this->webhook_endpoint_url] ) && isset( $_POST[$this->webhook_update] ) ) {
                 $this->console( 'webhook_endpoint_url', $_POST[$this->webhook_endpoint_url] ); // phpcs:ignore
-                $this->set_webhook_endpoint_url( $_POST[$this->webhook_endpoint_url] ); // phpcs:ignore
+                $this->set_webhook_endpoint_url( esc_url_raw( wp_unslash( $_POST[$this->webhook_endpoint_url] ), [ 'http', 'https' ] ) ); // phpcs:ignore
             }
             if ( isset( $_POST[$this->webhook_access_token] ) && isset( $_POST[$this->webhook_update] ) ) {
                 $this->console( 'webhook_access_token', $_POST[$this->webhook_access_token] ); // phpcs:ignore
@@ -1081,7 +1080,7 @@ class DT_Network_Dashboard_Tab_Webhooks
         <?php
         // TODO
         echo '<pre>';
-        print_r( _get_cron_array() );
+        echo esc_html( print_r( _get_cron_array(), true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
         echo '</pre>';
     }
 
@@ -1244,8 +1243,13 @@ class DT_Network_Dashboard_Tab_System
                 </tr>
                 <?php
 
+                    $rebuild_step = isset( $_GET['rebuild_activity'] ) ? sanitize_key( wp_unslash( $_GET['rebuild_activity'] ) ) : null;
+                if ( null !== $rebuild_step && '0' !== $rebuild_step && ! wp_verify_nonce( sanitize_key( wp_unslash( $_GET['nonce'] ?? '' ) ), 'rebuild_activity' . get_current_user_id() ) ) {
+                    $rebuild_step = null;
+                }
+
                     /* Start Loop 0 */
-                if ( isset( $_GET['rebuild_activity'] ) && '0' === $_GET['rebuild_activity'] ) :
+                if ( '0' === $rebuild_step ) :
                     ?>
                         <tr>
                             <td colspan="6"><img src="<?php echo esc_url( get_theme_file_uri() ) ?>/spinner.svg" width="30px" alt="spinner" /></td>
@@ -1262,7 +1266,7 @@ class DT_Network_Dashboard_Tab_System
                     endif; // 0
 
                     /* New Contact 1 */
-                if ( isset( $_GET['rebuild_activity'] ) && '1' === $_GET['rebuild_activity'] ) :
+                if ( '1' === $rebuild_step ) :
                     $results = DT_Network_Activity_Log::query_new_contacts();
                     DT_Network_Activity_Log::local_bulk_insert( $results );
                     ?>
@@ -1284,7 +1288,7 @@ class DT_Network_Dashboard_Tab_System
                     endif; // 1
 
                     /* New Groups 2 */
-                if ( isset( $_GET['rebuild_activity'] ) && '2' === $_GET['rebuild_activity'] ) :
+                if ( '2' === $rebuild_step ) :
                     $results = DT_Network_Activity_Log::query_new_groups();
                     DT_Network_Activity_Log::local_bulk_insert( $results );
                     ?>
@@ -1309,7 +1313,7 @@ class DT_Network_Dashboard_Tab_System
                     endif; // 2
 
                     /* New Groups 3 */
-                if ( isset( $_GET['rebuild_activity'] ) && '3' === $_GET['rebuild_activity'] ) :
+                if ( '3' === $rebuild_step ) :
                     $results = DT_Network_Activity_Log::query_new_baptism();
                     DT_Network_Activity_Log::local_bulk_insert( $results );
                     ?>
@@ -1337,7 +1341,7 @@ class DT_Network_Dashboard_Tab_System
                     endif; // 3
 
                     /* New Groups 4 */
-                if ( isset( $_GET['rebuild_activity'] ) && '4' === $_GET['rebuild_activity'] ) :
+                if ( '4' === $rebuild_step ) :
                     $results = DT_Network_Activity_Log::query_new_coaching();
                     DT_Network_Activity_Log::local_bulk_insert( $results );
                     ?>
@@ -1368,7 +1372,7 @@ class DT_Network_Dashboard_Tab_System
                     endif; // 4
 
                     /* New Generations 5 */
-                if ( isset( $_GET['rebuild_activity'] ) && '5' === $_GET['rebuild_activity'] ) :
+                if ( '5' === $rebuild_step ) :
                     $results = DT_Network_Activity_Log::query_new_group_generations();
                     DT_Network_Activity_Log::local_bulk_insert( $results );
                     ?>
@@ -1402,7 +1406,7 @@ class DT_Network_Dashboard_Tab_System
                     endif; // 5
 
                     /* New Plugins 6 */
-                if ( isset( $_GET['rebuild_activity'] ) && '6' === $_GET['rebuild_activity'] ) :
+                if ( '6' === $rebuild_step ) :
                     do_action( 'dt_network_dashboard_rebuild_activity' );
                     ?>
                         <tr>

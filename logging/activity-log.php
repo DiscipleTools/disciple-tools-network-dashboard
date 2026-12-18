@@ -612,6 +612,7 @@ class DT_Network_Activity_Log {
         if ( empty( $site_id ) ){
             $site_id = $rows[0]['site_id'];
         }
+        $site_id = sanitize_text_field( (string) $site_id );
 
         $converted = $wpdb->get_col( $wpdb->prepare( "SELECT site_object_id FROM $wpdb->dt_movement_log WHERE site_id = %s AND action = 'new_contact'", $site_id ) );
 
@@ -640,17 +641,26 @@ class DT_Network_Activity_Log {
 
             $index = 0;
             foreach ( $results as $value ){
+                if ( ! is_array( $value ) ) {
+                    continue;
+                }
                 if ( ! in_array( $value['site_object_id'], $converted ) ){
-                    if ( is_array( $value["payload"] ) ) {
-                        $value["payload"] = maybe_serialize( $value["payload"] );
+                    $payload = $value['payload'] ?? [];
+                    if ( is_string( $payload ) && is_serialized( $payload ) ) {
+                        $payload = @unserialize( $payload, [ 'allowed_classes' => false ] ); // @phpcs:ignore
                     }
-                    else if ( ! is_serialized( $value["payload"] ) ) {
-                        $value["payload"] = maybe_serialize( $value["payload"] );
+                    $value['payload'] = serialize( is_array( $payload ) ? dt_recursive_sanitize_array( $payload ) : [] ); // @phpcs:ignore
+
+                    foreach ( [ 'action', 'category', 'level', 'label', 'hash' ] as $text_field ) {
+                        $value[ $text_field ] = sanitize_text_field( (string) ( $value[ $text_field ] ?? '' ) );
+                    }
+                    foreach ( [ 'id', 'site_object_id', 'grid_id', 'timestamp' ] as $int_field ) {
+                        $value[ $int_field ] = (int) ( $value[ $int_field ] ?? 0 );
                     }
 
                     $index++;
                     $query .= $wpdb->prepare( "( %s, %s, %s, %s, %s, %f, %f, %s, %s, %d, %s, %s, %s ), ",
-                        $value["site_id"],
+                        $site_id,
                         $value["id"], // the site id becomes the next site's site_record_id (foreign key)
                         $value["site_object_id"],
                         $value["action"],

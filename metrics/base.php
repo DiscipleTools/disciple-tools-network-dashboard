@@ -673,12 +673,16 @@ class DT_Network_Dashboard_Metrics_Base {
               && isset( $filter['boundary']['s_lat'] )
               && isset( $filter['boundary']['e_lng'] )
               && isset( $filter['boundary']['w_lng'] )
+              && is_numeric( $filter['boundary']['n_lat'] )
+              && is_numeric( $filter['boundary']['s_lat'] )
+              && is_numeric( $filter['boundary']['e_lng'] )
+              && is_numeric( $filter['boundary']['w_lng'] )
             ) {
                 $additional_where .= "
-                AND lng < ".$filter['boundary']['e_lng']."
-                AND lng > ".$filter['boundary']['w_lng']."
-                AND lat > ".$filter['boundary']['s_lat']."
-                AND lat < ".$filter['boundary']['n_lat']."
+                AND lng < ". (float) $filter['boundary']['e_lng']."
+                AND lng > ". (float) $filter['boundary']['w_lng']."
+                AND lat > ". (float) $filter['boundary']['s_lat']."
+                AND lat < ". (float) $filter['boundary']['n_lat']."
                 ";
             }
         }
@@ -722,7 +726,7 @@ class DT_Network_Dashboard_Metrics_Base {
         // @phpcs:enable
 
         foreach ( $results as $index => $result ){
-            $results[$index]['payload'] = maybe_unserialize( $result['payload'] );
+            $results[$index]['payload'] = is_serialized( $result['payload'] ) ? @unserialize( $result['payload'], [ 'allowed_classes' => false ] ) : $result['payload']; // @phpcs:ignore
         }
 
         wp_cache_set( __METHOD__, $results, __METHOD__, 10 );

@@ -85,6 +85,11 @@ function dt_network_dashboard_collect_remote_activity_single( $site ) {
 
     $file = 'activity-remote';
 
+    if ( ! dt_network_dashboard_link_allows( $site['type_id'], 'receive' ) ) {
+        dt_save_log( $file, 'SKIP ID: ' . $site['id'] . ' (Site link does not receive network data)' );
+        return false;
+    }
+
     $site_vars = Site_Link_System::get_site_connection_vars( $site['type_id'], 'post_id' );
     if ( is_wp_error( $site_vars ) ) {
         dt_save_log( $file, 'FAIL ID: ' . $site['id'] . ' (Failed to get valid site link connection details)' );
@@ -114,7 +119,7 @@ function dt_network_dashboard_collect_remote_activity_single( $site ) {
         )
     );
 
-    $results = wp_remote_post( 'https://' . $site_vars['url'] . '/wp-json/dt-public/v1/network_dashboard/activity', $args );
+    $results = dt_network_dashboard_safe_remote( 'https://' . $site_vars['url'] . '/wp-json/dt-public/v1/network_dashboard/activity', $args );
     if ( is_wp_error( $results ) ) {
         dt_save_log( $file, 'FAIL ID: ' . $site_vars['url'] . ' (Failed to get valid site link connection details)' );
         return false;
