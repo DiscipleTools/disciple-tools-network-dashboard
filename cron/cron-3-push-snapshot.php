@@ -51,7 +51,7 @@ function dt_network_dashboard_push_snapshots() {
                     'snapshot' => $snapshot
                 )
             );
-            $result = wp_remote_post( 'https://' . $site_vars['url'] . '/wp-json/dt-public/v1/network_dashboard/collector', $args );
+            $result = dt_network_dashboard_safe_remote( 'https://' . $site_vars['url'] . '/wp-json/dt-public/v1/network_dashboard/collector', $args );
             if ( is_wp_error( $result ) ) {
                 dt_write_log( __METHOD__, 'FAIL ID: ' . $site_post_id . ' (Failed in connection to remote site.)' );
                 dt_write_log( __METHOD__, maybe_serialize( $result ) );

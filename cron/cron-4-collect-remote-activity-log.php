@@ -119,7 +119,7 @@ function dt_network_dashboard_collect_remote_activity_single( $site ) {
         )
     );
 
-    $results = wp_remote_post( 'https://' . $site_vars['url'] . '/wp-json/dt-public/v1/network_dashboard/activity', $args );
+    $results = dt_network_dashboard_safe_remote( 'https://' . $site_vars['url'] . '/wp-json/dt-public/v1/network_dashboard/activity', $args );
     if ( is_wp_error( $results ) ) {
         dt_save_log( $file, 'FAIL ID: ' . $site_vars['url'] . ' (Failed to get valid site link connection details)' );
         return false;

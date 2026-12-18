@@ -77,6 +77,21 @@ function dt_network_dashboard_link_sends_nothing( $site_link_post_id ) : bool {
 }
 
 /**
+ * Sends an outbound request only to public hosts, so site link and webhook URLs cannot reach internal services.
+ */
+function dt_network_dashboard_safe_remote( string $url, array $args = [] ) {
+    $host = wp_parse_url( $url, PHP_URL_HOST );
+    if ( ! wp_http_validate_url( $url ) || empty( $host ) ) {
+        return new WP_Error( __FUNCTION__, 'URL is not allowed.' );
+    }
+    $ip = filter_var( $host, FILTER_VALIDATE_IP ) ? $host : gethostbyname( $host );
+    if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+        return new WP_Error( __FUNCTION__, 'URL resolves to a private or reserved address.' );
+    }
+    return wp_safe_remote_request( $url, $args );
+}
+
+/**
  * Tests if the site is approved as a network dashboard for the current multisite system.
  * This must be enabled in the Network Admin Panel of the multisite by a super admin
  *

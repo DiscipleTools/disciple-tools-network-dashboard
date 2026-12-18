@@ -133,7 +133,7 @@ class DT_Network_Dashboard_Cron_Trigger_Remotes extends Disciple_Tools_Async_Tas
                     $args = array(
                         'method' => 'GET',
                     );
-                    $result = wp_remote_get( 'https://' . $site_vars['url'] . '/wp-cron.php', $args );
+                    $result = dt_network_dashboard_safe_remote( 'https://' . $site_vars['url'] . '/wp-cron.php', $args );
                     if ( is_wp_error( $result ) ) {
                         dt_save_log( $file, 'FAIL: ' . $item['name'] . ' (Failed in connection to remote site.)' );
                         dt_save_log( $file, maybe_serialize( $result ) );

@@ -981,7 +981,7 @@ class DT_Network_Dashboard_Tab_Webhooks
         if ( isset( $_POST[$this->webhook_notice] ) && wp_verify_nonce( wp_unslash( $_POST[$this->webhook_notice] ), $this->webhook_notice . '_' . get_current_user_id() ) ) { // phpcs:ignore
             if ( isset( $_POST[$this->webhook_endpoint_url] ) && isset( $_POST[$this->webhook_update] ) ) {
                 $this->console( 'webhook_endpoint_url', $_POST[$this->webhook_endpoint_url] ); // phpcs:ignore
-                $this->set_webhook_endpoint_url( $_POST[$this->webhook_endpoint_url] ); // phpcs:ignore
+                $this->set_webhook_endpoint_url( esc_url_raw( wp_unslash( $_POST[$this->webhook_endpoint_url] ), [ 'http', 'https' ] ) ); // phpcs:ignore
             }
             if ( isset( $_POST[$this->webhook_access_token] ) && isset( $_POST[$this->webhook_update] ) ) {
                 $this->console( 'webhook_access_token', $_POST[$this->webhook_access_token] ); // phpcs:ignore

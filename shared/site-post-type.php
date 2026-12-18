@@ -55,7 +55,7 @@ class DT_Network_Dashboard_Site_Post_Type {
                 'transfer_token' => $site['transfer_token'],
             )
         );
-        $result = wp_remote_post( 'https://' . $site['url'] . '/wp-json/dt-public/v1/network_dashboard/profile', $args );
+        $result = dt_network_dashboard_safe_remote( 'https://' . $site['url'] . '/wp-json/dt-public/v1/network_dashboard/profile', $args );
         if ( is_wp_error( $result ) ) {
             return $result;
         }
@@ -66,7 +66,7 @@ class DT_Network_Dashboard_Site_Post_Type {
         /* site profile returned */
         $site_profile = json_decode( $result['body'], true );
         if ( ! isset( $site_profile['partner_id'] ) || empty( $site_profile['partner_id'] ) ){
-            return new WP_Error( __METHOD__, 'Remote API did not return a proper partner id.', array( 'data' => $site_profile ) );
+            return new WP_Error( __METHOD__, 'Remote API did not return a proper partner id.' );
         }
 
         $site_profile = dt_recursive_sanitize_array( $site_profile );
