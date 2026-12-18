@@ -56,6 +56,27 @@ function dt_network_dashboard_site_link_capabilities( $args ) {
 
 
 /**
+ * Whether a site link is a network dashboard link that lets this site send ('send') or receive ('receive') network data.
+ */
+function dt_network_dashboard_link_allows( $site_link_post_id, string $direction ) : bool {
+    $allowed = [
+        'send' => [ 'network_dashboard_both', 'network_dashboard_sending' ],
+        'receive' => [ 'network_dashboard_both', 'network_dashboard_receiving' ],
+        'any' => [ 'network_dashboard_both', 'network_dashboard_sending', 'network_dashboard_receiving' ],
+    ];
+    $type = get_post_meta( (int) $site_link_post_id, 'type', true );
+    return in_array( $type, $allowed[ $direction ] ?? [], true );
+}
+
+/**
+ * Whether the site administrator set this site link to send nothing.
+ */
+function dt_network_dashboard_link_sends_nothing( $site_link_post_id ) : bool {
+    $dashboard_post_id = get_post_meta( (int) $site_link_post_id, 'dt_network_dashboard', true );
+    return ! empty( $dashboard_post_id ) && 'none' === get_post_meta( $dashboard_post_id, 'send_activity', true );
+}
+
+/**
  * Tests if the site is approved as a network dashboard for the current multisite system.
  * This must be enabled in the Network Admin Panel of the multisite by a super admin
  *

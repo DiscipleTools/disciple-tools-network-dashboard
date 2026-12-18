@@ -33,6 +33,9 @@ function dt_network_dashboard_push_snapshots() {
 
         try {
             $site_post_id = $site['id'] ?? 0;
+            if ( dt_network_dashboard_link_sends_nothing( $site_post_id ) ) {
+                continue;
+            }
 
             $site_vars = Site_Link_System::get_site_connection_vars( $site_post_id, 'post_id' );
             if ( is_wp_error( $site_vars ) ) {

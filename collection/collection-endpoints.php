@@ -85,7 +85,7 @@ class DT_Network_Dashboard_Network_Endpoints extends DT_Network_Dashboard_Endpoi
     }
 
     public function collector( WP_REST_Request $request ) {
-        $params = $this->process_token( $request );
+        $params = $this->process_token( $request, 'receive' );
         if ( is_wp_error( $params ) ) {
             return array(
                 'status' => 'FAIL',
@@ -107,7 +107,7 @@ class DT_Network_Dashboard_Network_Endpoints extends DT_Network_Dashboard_Endpoi
         dt_write_log( __METHOD__ );
 
         // test if request source is valid
-        $params = $this->process_token( $request );
+        $params = $this->process_token( $request, 'receive' );
         if ( is_wp_error( $params ) ) {
             return array(
                 'status' => 'FAIL',
@@ -150,7 +150,7 @@ class DT_Network_Dashboard_Network_Endpoints extends DT_Network_Dashboard_Endpoi
         dt_write_log( __METHOD__ );
 
         // test if valid request for activity log
-        $params = $this->process_token( $request );
+        $params = $this->process_token( $request, 'send' );
         if ( is_wp_error( $params ) ) {
             return array(
                 'status' => 'FAIL',
