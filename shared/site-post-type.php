@@ -321,6 +321,9 @@ class DT_Network_Dashboard_Site_Post_Type {
     }
 
     public static function delete( $partner_post_id ) {
+        if ( self::get_token() !== get_post_type( $partner_post_id ) ) {
+            return false;
+        }
         return wp_delete_post( $partner_post_id );
     }
 

@@ -65,16 +65,6 @@ class DT_Network_Dashboard_Network_Endpoints extends DT_Network_Dashboard_Endpoi
 
         register_rest_route(
             $this->public_namespace,
-            '/network_dashboard/trigger_activity',
-            array(
-                'methods'  => 'POST',
-                'callback' => array( $this, 'trigger_activity' ),
-                'permission_callback' => '__return_true',
-            )
-        );
-
-        register_rest_route(
-            $this->public_namespace,
             '/network_dashboard/activity',
             array(
                 'methods'  => 'POST',
@@ -101,49 +91,6 @@ class DT_Network_Dashboard_Network_Endpoints extends DT_Network_Dashboard_Endpoi
         }
 
         return DT_Network_Dashboard_Site_Post_Type::update_snapshot( $params['snapshot'], $params['site_post_id'] );
-    }
-
-    public function trigger_activity( WP_REST_Request $request ) {
-        dt_write_log( __METHOD__ );
-
-        // test if request source is valid
-        $params = $this->process_token( $request, 'receive' );
-        if ( is_wp_error( $params ) ) {
-            return array(
-                'status' => 'FAIL',
-                'error' => $params,
-            );
-        }
-
-        // @todo test if connection allows submission for activity log
-
-
-
-        // @todo find the last site_record_id collected
-        $last_record_collected = 0; // @todo query for last record collected.
-
-        // request activity log from most recent site_record_id
-        $site_vars = Site_Link_System::get_site_connection_vars( $params['site_post_id'], 'post_id' );
-        if ( is_wp_error( $site_vars ) ) {
-            dt_write_log( __METHOD__, 'FAIL ID: ' . $params['site_post_id'] . ' (Failed to get valid site link connection details)' );
-            return $site_vars;
-        }
-        $args = array(
-            'method' => 'POST',
-            'body' => array(
-                'transfer_token' => $site_vars['transfer_token'],
-                'last_record_collected' => $last_record_collected,
-            )
-        );
-        $result = dt_network_dashboard_safe_remote( 'https://' . $site_vars['url'] . '/wp-json/dt-public/v1/network_dashboard/activity', $args );
-        if ( is_wp_error( $result ) ) {
-            dt_write_log( __METHOD__, 'FAIL ID: ' . $site_vars['url'] . ' (Failed to get valid site link connection details)' );
-        }
-
-        // @todo insert new activity log records
-        dt_write_log( json_decode( $result['body'], true ) );
-
-        return true;
     }
 
     public function activity( WP_REST_Request $request ) {

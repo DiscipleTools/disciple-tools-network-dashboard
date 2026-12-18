@@ -54,7 +54,7 @@ function dt_network_dashboard_push_webhooks() {
                 dt_write_log( __METHOD__, maybe_serialize( $result ) );
                 continue;
             }
-            dt_write_log( __METHOD__, 'SUCCESS: ' . $maybe_serialize( $result ) );
+            dt_write_log( __METHOD__, 'SUCCESS: ' . maybe_serialize( $result ) );
         } catch ( Exception $e ) {
             dt_write_log( $e );
         }
