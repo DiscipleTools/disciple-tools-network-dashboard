@@ -726,7 +726,7 @@ class DT_Network_Dashboard_Metrics_Base {
         // @phpcs:enable
 
         foreach ( $results as $index => $result ){
-            $results[$index]['payload'] = maybe_unserialize( $result['payload'] );
+            $results[$index]['payload'] = is_serialized( $result['payload'] ) ? @unserialize( $result['payload'], [ 'allowed_classes' => false ] ) : $result['payload']; // @phpcs:ignore
         }
 
         wp_cache_set( __METHOD__, $results, __METHOD__, 10 );

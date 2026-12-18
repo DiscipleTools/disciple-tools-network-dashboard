@@ -180,8 +180,31 @@ class DT_Network_Dashboard_Site_Post_Type {
             return new WP_Error( __METHOD__, 'Could not find timestamp. Malformed snapshot array.' );
         }
 
+        $snapshot = self::sanitize_snapshot( $snapshot );
+        if ( isset( $snapshot['partner_id'] ) ) {
+            $snapshot['partner_id'] = preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $snapshot['partner_id'] );
+        }
+
         update_post_meta( $partner_post_id, 'snapshot_timestamp', $snapshot['timestamp'] ?? time() );
         return update_post_meta( $partner_post_id, 'snapshot', $snapshot );
+    }
+
+    /**
+     * Strips markup from every string in a snapshot received from another site, keeping numbers as numbers.
+     */
+    public static function sanitize_snapshot( array $snapshot ): array {
+        $clean = [];
+        foreach ( $snapshot as $key => $value ) {
+            $key = is_int( $key ) ? $key : sanitize_text_field( $key );
+            if ( is_array( $value ) ) {
+                $clean[ $key ] = self::sanitize_snapshot( $value );
+            } elseif ( is_int( $value ) || is_float( $value ) || is_bool( $value ) || is_null( $value ) ) {
+                $clean[ $key ] = $value;
+            } else {
+                $clean[ $key ] = sanitize_text_field( (string) $value );
+            }
+        }
+        return $clean;
     }
 
     public static function delete_snapshot( $partner_post_id ){

@@ -129,11 +129,11 @@ window.load_activity_filter = () => {
         container.empty()
 
         jQuery.each( window.feed, function(i,v){
-          container.append(`<h2>${v.label} (${v.list.length} events)</h2>`)
+          container.append(`<h2>${window.lodash.escape( v.label )} (${window.lodash.escape( v.list.length )} events)</h2>`)
           container.append(`<ul id="${i}"></ul>`)
           let sublist = jQuery('#'+i)
           jQuery.each(v.list, function(ii,vv){
-            sublist.append(`<li><strong>(${vv.time})</strong> ${vv.message} </li>`)
+            sublist.append(`<li><strong>(${window.lodash.escape( vv.time )})</strong> ${window.lodash.escape( vv.message )} </li>`)
           })
         })
 
