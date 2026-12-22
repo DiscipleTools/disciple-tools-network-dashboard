@@ -235,15 +235,16 @@ class DT_Network_Dashboard_Metrics_Maps_Area extends DT_Network_Dashboard_Metric
         $grid_list = array();
         if ( ! empty( $sites ) ) {
             foreach ( $sites as $key => $site ) {
-                foreach ( $site['locations'][$post_type][$status] as $grid ) {
-                    if ( ! isset( $grid_list[$grid['grid_id']] ) ) {
-                        $grid_list[$grid['grid_id']] = array(
-                            'grid_id' => $grid['grid_id'],
+                foreach ( $site['locations'][$post_type][$status] ?? array() as $grid ) {
+                    $grid_id = $grid['grid_id'] ?? '';
+                    if ( ! isset( $grid_list[$grid_id] ) ) {
+                        $grid_list[$grid_id] = array(
+                            'grid_id' => $grid['grid_id'] ?? null,
                             'count' => 0
                         );
                     }
 
-                    $grid_list[$grid['grid_id']]['count'] = $grid_list[$grid['grid_id']]['count'] + $grid['count'];
+                    $grid_list[$grid_id]['count'] = $grid_list[$grid_id]['count'] + $grid['count'];
                 }
             }
         }
@@ -263,15 +264,16 @@ class DT_Network_Dashboard_Metrics_Maps_Area extends DT_Network_Dashboard_Metric
         $grid_list = array();
         if ( ! empty( $sites ) ) {
             foreach ( $sites as $key => $site ) {
-                foreach ( $site['locations'][$post_type][$status] as $grid ) {
-                    if ( ! isset( $grid_list[$grid['grid_id']] ) ) {
-                        $grid_list[$grid['grid_id']] = array(
-                            'grid_id' => $grid['grid_id'],
+                foreach ( $site['locations'][$post_type][$status] ?? array() as $grid ) {
+                    $grid_id = $grid['grid_id'] ?? '';
+                    if ( ! isset( $grid_list[$grid_id] ) ) {
+                        $grid_list[$grid_id] = array(
+                            'grid_id' => $grid['grid_id'] ?? null,
                             'count' => 0
                         );
                     }
 
-                    $grid_list[$grid['grid_id']]['count'] = $grid_list[$grid['grid_id']]['count'] + $grid['count'];
+                    $grid_list[$grid_id]['count'] = $grid_list[$grid_id]['count'] + $grid['count'];
                 }
             }
         }
@@ -305,15 +307,16 @@ class DT_Network_Dashboard_Metrics_Maps_Area extends DT_Network_Dashboard_Metric
         $grid_list = array();
         if ( ! empty( $sites ) ) {
             foreach ( $sites as $key => $site ) {
-                foreach ( $site['locations'][$type][$status] as $grid ) {
-                    if ( ! isset( $grid_list[$grid['grid_id']] ) ) {
-                        $grid_list[$grid['grid_id']] = array(
-                            'grid_id' => $grid['grid_id'],
+                foreach ( $site['locations'][$type][$status] ?? array() as $grid ) {
+                    $grid_id = $grid['grid_id'] ?? '';
+                    if ( ! isset( $grid_list[$grid_id] ) ) {
+                        $grid_list[$grid_id] = array(
+                            'grid_id' => $grid['grid_id'] ?? null,
                             'count' => 0
                         );
                     }
 
-                    $grid_list[$grid['grid_id']]['count'] = $grid_list[$grid['grid_id']]['count'] + $grid['count'];
+                    $grid_list[$grid_id]['count'] = $grid_list[$grid_id]['count'] + $grid['count'];
                 }
             }
         }
@@ -375,7 +378,7 @@ class DT_Network_Dashboard_Metrics_Maps_Area extends DT_Network_Dashboard_Metric
                 'type' => 'Feature',
                 'properties' => array(
                     "l" => $result['l'],
-                    "pid" => $result['pid'],
+                    "pid" => $result['pid'] ?? null,
                     "n" => $result['n'],
                     "a0" => $result['a0'],
                     "a1" => $result['a1']
@@ -429,7 +432,7 @@ class DT_Network_Dashboard_Metrics_Maps_Area extends DT_Network_Dashboard_Metric
 
         $list = array();
         foreach ( $results as $result ) {
-            $list[$result['grid_id']] = $result;
+            $list[$result['grid_id'] ?? ''] = $result;
         }
 
         return $list;

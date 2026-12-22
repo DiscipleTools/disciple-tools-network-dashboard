@@ -742,7 +742,7 @@ class DT_Network_Dashboard_Site_Post_Type {
                 continue;
             }
 
-            if ( $site['activity_timestamp'] >= strtotime( 'today' ) ) {
+            if ( ( $site['activity_timestamp'] ?? null ) >= strtotime( 'today' ) ) {
                 continue;
             }
 

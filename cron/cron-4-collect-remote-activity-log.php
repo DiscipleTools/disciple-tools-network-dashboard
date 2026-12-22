@@ -130,8 +130,8 @@ function dt_network_dashboard_collect_remote_activity_single( $site ) {
 
     $data = json_decode( $results['body'], true );
 
-    if ( 'SUCCESS' !== $data['status'] ){
-        dt_save_log( $file, 'FAIL ID: ' . $site['id'] . $data['error'] ?? '' );
+    if ( 'SUCCESS' !== ( $data['status'] ?? '' ) ){
+        dt_save_log( $file, 'FAIL ID: ' . $site['id'] . maybe_serialize( $data['error'] ?? '' ) );
         return false;
     }
 

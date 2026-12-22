@@ -47,7 +47,7 @@ function dt_network_dashboard_log_generations( $post_type, $post_id, $initial_fi
             array(
                 'site_id' => dt_network_site_id(),
                 'site_object_id' => $post_id,
-                'action' => 'generation_' . $post['group_type']['key'],
+                'action' => 'generation_' . ( $post['group_type']['key'] ?? '' ),
                 'category' => '',
                 'location_type' => $location['location_type'], // id, grid, lnglat, no_location
                 'location_value' => $location['location_value'],

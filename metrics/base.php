@@ -92,7 +92,7 @@ class DT_Network_Dashboard_Metrics_Base {
         }
         $params = $request->get_params();
 
-        switch ( $params['type'] ) {
+        switch ( $params['type'] ?? '' ) {
             case 'sites':
                 $data = $this->get_sites();
                 break;
@@ -546,7 +546,7 @@ class DT_Network_Dashboard_Metrics_Base {
 
         $custom_column_data = [];
         foreach ( $sites as $id => $site ) {
-            foreach ( $site['locations']['list'] as $grid_id => $stats ) {
+            foreach ( $site['locations']['list'] ?? [] as $grid_id => $stats ) {
                 if ( !isset( $custom_column_data[$grid_id] ) ) {
                     $custom_column_data[$grid_id] = [];
                     $i = 0;
@@ -568,7 +568,7 @@ class DT_Network_Dashboard_Metrics_Base {
         foreach ( $sites as $id => $site ) {
 
             // list
-            foreach ( $site['locations']['list'] as $grid_id => $stats ) {
+            foreach ( $site['locations']['list'] ?? [] as $grid_id => $stats ) {
                 if ( !isset( $data['list'][$grid_id] ) ) {
                     $data['list'][ $grid_id ] = [
                         "contacts" => 0,

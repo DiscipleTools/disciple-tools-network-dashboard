@@ -9,6 +9,7 @@
  * Author URI: https://github.com/DiscipleTools
  * GitHub Plugin URI: https://github.com/DiscipleTools/disciple-tools-network-dashboard
  * Requires at least: 4.7.0
+ * Requires PHP: 8.2
  * (Requires 4.7+ because of the integration of the REST API at 4.7 and the security requirements of this milestone version.)
  * Tested up to: 6.1
  * @package Disciple_Tools
@@ -25,6 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     return; // return if accessed directly
 }
 
+global $dt_network_dashboard_required_dt_theme_version;
 $dt_network_dashboard_required_dt_theme_version = '1.42.3';
 
 /**

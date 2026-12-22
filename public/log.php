@@ -82,7 +82,7 @@ if ( file_exists( $theme_path . 'dt-core/admin/site-link-post-type.php' ) ) {
 $params = $_POST; // @phpcs:ignore
 
 // Validate Transfer Token
-if ( ! Site_Link_System::verify_transfer_token( $params['transfer_token'] ) ) {
+if ( ! Site_Link_System::verify_transfer_token( $params['transfer_token'] ?? '' ) ) {
     _dt_network_doing_it_wrong( 'transfer token failed' );
 }
 

@@ -283,7 +283,7 @@ class DT_Network_Dashboard_Snapshot_Locations {
         $list = [];
         if ( is_array( $results ) ) {
             foreach ( $results as $result ) {
-                $list[$result['grid_id']] = $result;
+                $list[$result['grid_id'] ?? ''] = $result;
             }
         }
 
@@ -432,7 +432,7 @@ class DT_Network_Dashboard_Snapshot_Locations {
         $list = [];
         if ( is_array( $results ) ) {
             foreach ( $results as $result ) {
-                $list[$result['grid_id']] = $result;
+                $list[$result['grid_id'] ?? ''] = $result;
             }
         }
 
@@ -594,7 +594,7 @@ class DT_Network_Dashboard_Snapshot_Locations {
         $list = [];
         if ( is_array( $results ) ) {
             foreach ( $results as $result ) {
-                $list[$result['grid_id']] = $result;
+                $list[$result['grid_id'] ?? ''] = $result;
             }
         }
 
@@ -738,7 +738,7 @@ class DT_Network_Dashboard_Snapshot_Locations {
         $list = [];
         if ( is_array( $results ) ) {
             foreach ( $results as $result ) {
-                $list[$result['grid_id']] = $result;
+                $list[$result['grid_id'] ?? ''] = $result;
             }
         }
 
